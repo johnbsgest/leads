@@ -126,6 +126,11 @@ exports.handler = async (event) => {
         details: data.details ? data.details.trim() : null,
         contact_method: data.contactMethod.trim(),
         source: 'website',
+        // Which website page/choice they came from (e.g. "Guard chooser → Double Pro (new gutters, pine)").
+        // Shown in Quote's Office notes, so the customer's own message stays their own.
+        office_notes: typeof data.from === 'string' && data.from.trim()
+          ? 'From: ' + Array.from(data.from, c => (c.charCodeAt(0) < 32 || c === '<' || c === '>') ? ' ' : c).join('').trim().slice(0, 200)
+          : null,
         status: 'new',
       },
     ]).select('id').single();

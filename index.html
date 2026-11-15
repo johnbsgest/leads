@@ -782,14 +782,17 @@
 
     function formatPhone(value) {
       let digits = value.replace(/\D/g, "");
-      if (digits.length === 11 && digits[0] === '1') digits = digits.slice(1);
+      // a leading 1 (1-518..., +1 (518)...) is kept, because dialing in this area often needs it; shown as 1 (518) 555-0123.
+      // US area codes can't start with 1, so a first 1 is always the prefix, never part of the area code.
+      const one = digits[0] === '1';
+      if (one) digits = digits.slice(1);
       digits = digits.slice(0, 10);
       const parts = [];
       if (digits.length > 0) parts.push("(" + digits.slice(0, 3));
       if (digits.length >= 4) parts[0] += ") ";
       if (digits.length >= 4) parts.push(digits.slice(3, 6));
       if (digits.length >= 7) parts.push("-" + digits.slice(6, 10));
-      return parts.join("");
+      return (one ? (digits ? "1 " : "1") : "") + parts.join("");
     }
 
     function getSelectedServices() {
@@ -1104,6 +1107,9 @@
         photos,
         contactMethod: form.contactMethod.value,
         source: "website",
+        // Where on the website they came from, e.g. "Guard chooser → Double Pro (new gutters, pine)".
+        // Set by the website in the address (?from=...); the customer never sees it. Goes into Office notes.
+        from: (new URLSearchParams(location.search).get('from') || '').trim().slice(0, 200),
         submittedAt: new Date().toISOString()
       };
 
@@ -1223,10 +1229,13 @@
     // Fills the same fields picking a suggestion would, so the address counts as valid.
     (function () {
       const q = new URLSearchParams(location.search);
-      // ?service=Cleaning (etc.) starts with that service picked, e.g. from the website's Gutter Cleaning page
+      // ?service=Cleaning (etc.) starts with that service picked, e.g. from the website's Gutter Cleaning page.
+      // Several are comma-separated: ?service=Covers,Gutters (the website's guard chooser).
       const svc = (q.get('service') || '').trim();
-      const card = svc && Array.from(document.querySelectorAll('.service-card')).find(c => c.dataset.value === svc);
-      if (card && !card.classList.contains('selected')) card.click();
+      svc.split(',').map(v => v.trim()).filter(Boolean).forEach(v => {
+        const card = Array.from(document.querySelectorAll('.service-card')).find(c => c.dataset.value === v);
+        if (card && !card.classList.contains('selected')) card.click();
+      });
       const title = document.querySelector('.v2-head h1');   // v2 only
       if (title && svc === 'Cleaning') title.textContent = 'Book a gutter cleaning';
       const street = (q.get('street') || '').trim(), city = (q.get('city') || '').trim(), zip = (q.get('zip') || '').trim();
