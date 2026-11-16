@@ -744,6 +744,12 @@
             </div>
             <div class="error" data-error-for="hasCovers" style="display:none;">Please select Yes or No.</div>
             <div id="coversWarning" style="display:none;">Plastic type covers will be removed but not re-installed.</div>
+            <!-- The cleaning list: yearly cleaning customers, guaranteed a spot each season. Shown with the covers
+                 question (only when Cleaning is picked). ?list=1 (the website's "Join the cleaning list") ticks it. -->
+            <label id="cleaningListRow" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer;font-size:14px;">
+              <input type="checkbox" id="cleaningList" style="width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:#ff990a;">
+              <span><b>Put me on the cleaning list.</b> We reach out every season, and cleaning-list customers are guaranteed a spot.</span>
+            </label>
             <input type="hidden" id="hasCovers" name="hasCovers" />
           </div>
             </div>
@@ -952,6 +958,7 @@
         document.querySelectorAll(".covers-card").forEach(c => c.classList.remove("selected"));
         document.getElementById("hasCovers").value = "";
         document.getElementById("coversWarning").style.display = "none";
+        document.getElementById("cleaningList").checked = false;
       }
     }
 
@@ -1239,7 +1246,8 @@
         services: getSelectedServices(),
         otherDetails: document.getElementById("otherDetails")?.value.trim() || "",
         hasCovers: document.getElementById("hasCovers").value || "",
-        details: form.details.value.trim(),
+        // The cleaning list choice goes in front of their own words, so the office sees it in "From the website".
+        details: [document.getElementById("cleaningList").checked ? "Join the cleaning list: Yes" : "", form.details.value.trim()].filter(Boolean).join("\n\n"),
         photos,
         contactMethod: form.contactMethod.value,
         source: "website",
@@ -1372,6 +1380,7 @@
         const card = Array.from(document.querySelectorAll('.service-card')).find(c => c.dataset.value === v);
         if (card && !card.classList.contains('selected')) card.click();
       });
+      if (q.get('list') === '1' && svc.split(',').includes('Cleaning')) document.getElementById('cleaningList').checked = true;
       const title = document.querySelector('.v2-head h1');   // v2 only
       if (title && svc === 'Cleaning') title.textContent = 'Book a gutter cleaning';
       const street = (q.get('street') || '').trim(), city = (q.get('city') || '').trim(), zip = (q.get('zip') || '').trim();
