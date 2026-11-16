@@ -838,6 +838,9 @@
               </button>
             </div>
             <div class="helper">Business Hours: 9am-5pm</div>
+            <!-- Text consent: shown only when Text is picked (same wording as the website's step-by-step form).
+                 The privacy link points at the website; change it to www.bethlehemseamless.com/privacy at launch. -->
+            <div class="helper" id="smsConsent" style="display:none;margin-top:6px;font-size:12.5px;">By choosing Text, you agree we can text you about your request and future cleanings. Message and data rates may apply. Reply STOP anytime. <a href="https://bethlehemseamless-web.netlify.app/privacy" target="_blank" rel="noopener" style="color:inherit;">Privacy policy</a></div>
             <div class="error" data-error-for="contactMethod">Please select a contact method.</div>
             <input type="hidden" id="contactMethod" name="contactMethod" />
           </div>
@@ -971,6 +974,7 @@
         document.getElementById("contactMethod").value = card.dataset.value;
         showError("contactMethod", false);
         document.getElementById("emailReq").style.display = card.dataset.value === "Email" ? "inline" : "none";
+        document.getElementById("smsConsent").style.display = card.dataset.value === "Text Message" ? "block" : "none";
       });
     });
 
