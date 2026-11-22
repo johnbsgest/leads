@@ -17,6 +17,10 @@ const SUPABASE_URL = 'https://yqzuugqgvxyyvkkqqyok.supabase.co';
 // a real one is a few hundred KB; the per-photo cap only stops abuse.
 const PHOTO_BUCKET = 'job-files';
 const MAX_PHOTOS = 5;
+
+// Labels the public form may attach to a lead (leads.tag, migration 040). Anything else is
+// ignored, so the open endpoint cannot be used to write arbitrary values.
+const ALLOWED_TAGS = ['waitlist'];
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 // A data URL (or bare base64) that really is a JPEG, as a Buffer; else null.
@@ -126,6 +130,8 @@ exports.handler = async (event) => {
         details: data.details ? data.details.trim() : null,
         contact_method: data.contactMethod.trim(),
         source: 'website',
+        // Only present when a tag was sent, so leads without one are written exactly as before.
+        ...(ALLOWED_TAGS.includes(data.tag) ? { tag: data.tag } : {}),
         // Which website page/choice they came from (e.g. "Guard chooser → Double Pro (new gutters, pine)").
         // Shown in Quote's Office notes, so the customer's own message stays their own.
         office_notes: typeof data.from === 'string' && data.from.trim()
