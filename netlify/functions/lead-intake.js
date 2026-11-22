@@ -20,7 +20,7 @@ const MAX_PHOTOS = 5;
 
 // Labels the public form may attach to a lead (leads.tag, migration 040). Anything else is
 // ignored, so the open endpoint cannot be used to write arbitrary values.
-const ALLOWED_TAGS = ['waitlist'];
+const ALLOWED_TAGS = ['waitlist', 'cleaning-list'];
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 // A data URL (or bare base64) that really is a JPEG, as a Buffer; else null.
