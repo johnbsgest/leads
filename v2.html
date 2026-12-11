@@ -1297,6 +1297,8 @@
         updateCoversQuestion();
         successModal.classList.add("open");
         formMessage.textContent = "";
+        // Shown inside the estimator's New Lead window: say the lead was saved so it can close and refresh.
+        if (window.parent !== window) window.parent.postMessage({ source: 'bsg-leads', type: 'submitted' }, '*');
       } catch (err) {
         formMessage.textContent = "Submission failed: " + err.message;
       } finally {
