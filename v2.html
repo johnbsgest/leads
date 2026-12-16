@@ -1315,7 +1315,7 @@
       const autocomplete = new google.maps.places.Autocomplete(input, {
         types: ["address"],
         componentRestrictions: { country: "us" },
-        fields: ["address_components"]
+        fields: ["address_components", "formatted_address"]
       });
 
       autocomplete.addListener("place_changed", () => {
@@ -1333,6 +1333,11 @@
           else if (comp.types.includes("administrative_area_level_3") && !city)    city = comp.long_name;
           if (comp.types.includes("postal_code"))    zip         = comp.long_name;
         });
+
+        // The dropdown shows the postal city ("61 Cardinal Ave, Albany, NY 12205, USA").
+        // Use that, not the neighborhood/sublocality parts, which give Delmar/Helderberg.
+        const fa = (place.formatted_address || "").split(",").map(s => s.trim());
+        if (fa.length >= 3 && /^[A-Z]{2}\b/.test(fa[fa.length - 2]) && fa[fa.length - 3]) city = fa[fa.length - 3];
 
         const fullStreet = (streetNumber + " " + route).trim();
 
